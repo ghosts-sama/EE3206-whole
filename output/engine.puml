@@ -1,0 +1,127 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+class EffectResolver {
+  +resolve(card: Card, state: GameState, ruleSet: RuleSet): EffectResult
+  -draw(state: GameState, amount: int): EffectResult
+}
+
+class GameEngine {
+  -{static} MAX_RETRIES_PER_TURN: int = 10
+  -{static} MIN_ACTIONS_PER_MATCH: long = 100_000L
+  -{static} ACTIONS_PER_POINT: int = 50
+  -players: List<Player>
+  -ruleSet: RuleSet
+  -random: Random
+  -scoreBoard: ScoreBoard = new ScoreBoard()
+  -validator: RuleValidator = new RuleValidator()
+  -effectResolver: EffectResolver = new EffectResolver()
+  -unoCallManager: UnoCallManager = new UnoCallManager()
+  -observers: List<GameObserver> = new ArrayList<>()
+  -drawPile: Deck<Card>
+  -discardPile: DiscardPile
+  -turnManager: TurnManager
+  -state: GameState
+  -matchOver: boolean
+  -roundNumber: int
+  -matchWinner: Player
+  -actionsTaken: long
+  -actionsLimit: long
+  --
+  +GameEngine(players: List<Player>, ruleSet: RuleSet, seed: long)
+  +{static} actionLimit(ruleSet: RuleSet, playerCount: int): long
+  +addObserver(observer: GameObserver): void
+  +getState(): GameState
+  +getScoreBoard(): ScoreBoard
+  +isMatchOver(): boolean
+  +getRoundNumber(): int
+  +getMatchWinner(): Player
+  +getPlayers(): List<Player>
+  +getRuleSet(): RuleSet
+  +playMatch(): void
+  +getDrawPileSize(): int
+  +getDiscardPileSize(): int
+  -playRound(): void
+  -setupRound(): void
+  -drawOpeningCard(): Card
+  -applyOpeningCard(first: Card): void
+  -requestMove(player: Player): Move
+  -execute(player: Player, move: Move): void
+  -resolveDraw(player: Player): void
+  -resolvePlay(player: Player, move: Move): void
+  -handleUnoAfterPlay(player: Player, move: Move): void
+  -backToNormal(player: Player): void
+  -finishRound(winner: Player): void
+  -drawCard(): Card
+  -drawCards(player: Player, count: int): int
+  -syncState(current: Player): void
+  -notifyUpdated(): void
+  -notifyMessage(message: String): void
+  -notifyGameOver(winner: Player, board: ScoreBoard): void
+  -colorLabel(color: Color): String
+}
+
+interface GameObserver {
+  ~onGameUpdated(state: GameState): void
+  ~onMessage(message: String): void
+  ~onGameOver(winner: Player, scoreBoard: ScoreBoard): void
+}
+
+interface MoveProvider {
+  ~getMove(state: GameState, hand: Hand, ruleSet: RuleSet): Move
+}
+
+class RuleValidator {
+  +validateMove(move: Move, state: GameState, hand: Hand, ruleSet: RuleSet): void
+  -validatePlayCard(move: Move, state: GameState, hand: Hand, ruleSet: RuleSet): void
+  -requireColorForWild(move: Move, card: Card): void
+  -validateDraw(state: GameState, hand: Hand, ruleSet: RuleSet): void
+  +canPlay(card: Card, state: GameState, ruleSet: RuleSet): boolean
+  -canStackOn(card: Card, top: Card, ruleSet: RuleSet): boolean
+  -hasPlayableCard(state: GameState, hand: Hand, ruleSet: RuleSet): boolean
+  -colorLabel(color: Color): String
+}
+
+class ScoreCalculator {
+  -ScoreCalculator()
+  +{static} roundPoints(winner: Player, players: List<Player>): int
+}
+
+class TurnManager {
+  -players: List<Player>
+  -index: int
+  -direction: Direction
+  --
+  +TurnManager(players: List<Player>)
+  +currentPlayer(): Player
+  +getIndex(): int
+  +getDirection(): Direction
+  +setDirection(direction: Direction): void
+  +reverse(): void
+  +advance(steps: int): void
+  +skipNext(): void
+  +getPlayers(): List<Player>
+  +playerCount(): int
+}
+
+class UnoCallManager {
+  +{static} PENALTY_CARDS: int = 2
+  -declared: Set<Player> = new HashSet<>()
+  -penalized: Set<Player> = new HashSet<>()
+  --
+  +declareUno(player: Player): void
+  +hasBeenPenalized(player: Player): boolean
+  +markPenalized(player: Player): void
+  +hasDeclared(player: Player): boolean
+  +clearDeclared(player: Player): void
+  +reset(): void
+  +declaredCount(): int
+}
+
+GameEngine *-- RuleValidator
+GameEngine *-- EffectResolver
+GameEngine *-- UnoCallManager
+GameEngine o-- GameObserver
+GameEngine *-- TurnManager
+@enduml

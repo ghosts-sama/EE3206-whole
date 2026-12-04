@@ -1,0 +1,47 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+class EmptyDeckException {
+  -{static} serialVersionUID: long = 1L
+  --
+  +EmptyDeckException(message: String)
+}
+
+class GameStalledException {
+  -{static} serialVersionUID: long = 1L
+  --
+  +GameStalledException(message: String)
+}
+
+class InvalidCardException {
+  -{static} serialVersionUID: long = 1L
+  --
+  +InvalidCardException(message: String)
+}
+
+class InvalidConfigurationException {
+  -{static} serialVersionUID: long = 1L
+  --
+  +InvalidConfigurationException(message: String)
+}
+
+class InvalidMoveException {
+  -{static} serialVersionUID: long = 1L
+  --
+  +InvalidMoveException(message: String)
+}
+
+class UnoException {
+  -{static} serialVersionUID: long = 1L
+  --
+  +UnoException(message: String)
+  +UnoException(message: String, cause: Throwable)
+}
+
+EmptyDeckException --|> UnoException
+GameStalledException --|> UnoException
+InvalidCardException --|> UnoException
+InvalidConfigurationException --|> UnoException
+InvalidMoveException --|> UnoException
+@enduml

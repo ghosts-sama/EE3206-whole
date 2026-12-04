@@ -1,0 +1,52 @@
+
+
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+abstract class AbstractAIStrategy {
+  #validator: RuleValidator = new RuleValidator()
+  --
+  +decideMove(state: GameState, hand: Hand, ruleSet: RuleSet): Move
+  #selectCard(playable: List<Card>, state: GameState, hand: Hand, ruleSet: RuleSet): Card
+  #playableCards(state: GameState, hand: Hand, ruleSet: RuleSet): List<Card>
+  #buildMove(card: Card, hand: Hand): Move
+  #pickColor(hand: Hand, excluding: Card): Color
+  #{static} strength(card: Card): int
+}
+
+class AggressiveStrategy {
+  #selectCard(playable: List<Card>, state: GameState, hand: Hand, ruleSet: RuleSet): Card
+  -evaluateCard(card: Card, hand: Hand, minOpponentCards: int): int
+  #pickColor(hand: Hand, excluding: Card): Color
+  -countColor(hand: Hand, targetColor: Color): int
+  -getMinOpponentHandSize(state: GameState): int
+}
+
+interface AIStrategy {
+  ~decideMove(state: GameState, hand: Hand, ruleSet: RuleSet): Move
+  ~getStrategyName(): String
+}
+
+class DefensiveStrategy {
+  #selectCard(playable: List<Card>, state: GameState, hand: Hand, ruleSet: RuleSet): Card
+  -evaluate(card: Card, hand: Hand, opponentAboutToWin: boolean): int
+  #officialPoints(card: Card): int
+  -isAnyOpponentCloseToWinning(state: GameState, threshold: int): boolean
+}
+
+class RandomStrategy {
+  -{static} Colors: Color = { Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE }
+  -random: Random
+  --
+  +RandomStrategy()
+  +RandomStrategy(random: Random)
+  #selectCard(playable: List<Card>, state: GameState, hand: Hand, ruleSet: RuleSet): Card
+  #pickColor(hand: Hand, excluding: Card): Color
+}
+
+AbstractAIStrategy ..|> AIStrategy
+AggressiveStrategy --|> AbstractAIStrategy
+DefensiveStrategy --|> AbstractAIStrategy
+RandomStrategy --|> AbstractAIStrategy
+@enduml

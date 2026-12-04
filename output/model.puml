@@ -1,0 +1,290 @@
+
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+abstract class ActionCard {
+  +{static} ACTION_POINT_VALUE: int = 20
+  --
+  #ActionCard(color: Color)
+  +getPointValue(): int
+  #sameTypeAs(topDiscard: Card): boolean
+}
+
+abstract class Card {
+  -color: Color
+  --
+  #Card(color: Color)
+  +getColor(): Color
+  +isWild(): boolean
+  +getSymbol(): String
+  +getName(): String
+  +getPointValue(): int
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+  +toString(): String
+  +equals(other: Object): boolean
+  +hashCode(): int
+}
+
+class CardFactory {
+  -{static} ZEROS_PER_COLOR: int = 1
+  -{static} COPIES_PER_NUMBER: int = 2
+  -{static} COPIES_PER_ACTION: int = 2
+  -{static} WILD_COPIES: int = 4
+  +{static} STANDARD_DECK_SIZE: int = 108
+  --
+  -CardFactory()
+  +{static} createNumberCard(color: Color, number: int): NumberCard
+  +{static} createSkipCard(color: Color): SkipCard
+  +{static} createReverseCard(color: Color): ReverseCard
+  +{static} createDrawTwoCard(color: Color): DrawTwoCard
+  +{static} createWildCard(): WildCard
+  +{static} createWildDrawFourCard(): WildDrawFourCard
+  +{static} createStandardDeck(): Deck<Card>
+}
+
+abstract class ColorCard {
+  #ColorCard(color: Color)
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+  +getName(): String
+}
+
+class Deck {
+  -{static} KEEP_TOP: int = 1
+  -random: Random
+  --
+  +Deck()
+  +Deck(random: Random)
+  +draw(): T
+  +recycleFrom(discardPile: DiscardPile): int
+  +remaining(): int
+  +snapshot(): List<T>
+}
+
+class DiscardPile {
+  +play(card: Card): void
+  +top(): Card
+  +takeAllButTop(keepTop: int): List<Card>
+  +reset(): void
+}
+
+class DrawTwoCard {
+  +{static} DRAW_AMOUNT: int = 2
+  --
+  +DrawTwoCard(color: Color)
+  +getSymbol(): String
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+}
+
+class NumberCard {
+  +{static} MIN_NUMBER: int = 0
+  +{static} MAX_NUMBER: int = 9
+  -number: int
+  --
+  +NumberCard(color: Color, number: int)
+  +getNumber(): int
+  +getSymbol(): String
+  +getPointValue(): int
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+  +equals(other: Object): boolean
+  +hashCode(): int
+}
+
+class Pile {
+  #cards: java.util.List<T> = new java.util.ArrayList<>()
+  --
+  +size(): int
+  +isEmpty(): boolean
+  +push(card: T): void
+  +addAll(more: java.util.Collection<? extends T>): void
+  +peek(): T
+  +pop(): T
+  +getCards(): java.util.List<T>
+  +shuffle(random: java.util.Random): void
+  +clear(): void
+}
+
+class ReverseCard {
+  +ReverseCard(color: Color)
+  +getSymbol(): String
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+}
+
+class SkipCard {
+  +SkipCard(color: Color)
+  +getSymbol(): String
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+}
+
+class WildCard {
+  +{static} WILD_POINT_VALUE: int = 50
+  --
+  +WildCard()
+  +getSymbol(): String
+  +getName(): String
+  +getPointValue(): int
+  +isPlayableOn(topDiscard: Card, currentColor: Color): boolean
+}
+
+class WildDrawFourCard {
+  +{static} DRAW_AMOUNT: int = 4
+  --
+  +getSymbol(): String
+  +getName(): String
+  +equals(other: Object): boolean
+  +hashCode(): int
+}
+
+class GameState {
+  -currentPlayer: Player
+  -direction: Direction
+  -topDiscard: Card
+  -currentColor: Color
+  -pendingDrawCount: int
+  -unoCalled: boolean
+  -players: List<Player>
+  --
+  +GameState(currentPlayer: Player, direction: Direction, topDiscard: Card, currentColor: Color, pendingDrawCount: int, unoCalled: boolean, players: List<Player>)
+  +getCurrentPlayer(): Player
+  +getDirection(): Direction
+  +getTopDiscard(): Card
+  +getCurrentColor(): Color
+  +getPendingDrawCount(): int
+  +isUnoCalled(): boolean
+  +getPlayers(): List<Player>
+  +getCurrentPlayerIndex(): int
+  +findPlayer(name: String): Player
+  +setCurrentPlayer(currentPlayer: Player): void
+  +setDirection(direction: Direction): void
+  +setTopDiscard(topDiscard: Card): void
+  +setCurrentColor(currentColor: Color): void
+  +setPendingDrawCount(pendingDrawCount: int): void
+  +setUnoCalled(unoCalled: boolean): void
+  +toString(): String
+}
+
+class Move {
+  -type: MoveType
+  -card: Card
+  -chosenColor: Color
+  -callUno: boolean
+  --
+  -Move(type: MoveType, card: Card, chosenColor: Color, callUno: boolean)
+  +{static} playCard(card: Card): Move
+  +{static} playCard(card: Card, callUno: boolean): Move
+  +{static} playCard(card: Card, chosenColor: Color, callUno: boolean): Move
+  +{static} drawCard(): Move
+  +{static} callUno(): Move
+  +{static} chooseColor(color: Color): Move
+  +getType(): MoveType
+  +getCard(): Card
+  +getChosenColor(): Color
+  +isCallUno(): boolean
+  +toString(): String
+}
+
+class ScoreBoard {
+  -scores: Map<Player, Integer> = new LinkedHashMap<>()
+  --
+  +register(player: Player): void
+  +addScore(player: Player, points: int): void
+  +getScore(player: Player): int
+  +getRanking(): List<Player>
+  +getRankings(): List<PlayerScore>
+  +getLeader(): Player
+  +isEmpty(): boolean
+  +snapshot(): Map<Player,Integer>
+  +reset(): void
+  +toString(): String
+}
+
+class AIPlayer {
+  -strategy: AIStrategy
+  --
+  +AIPlayer(name: String, strategy: AIStrategy)
+  +setStrategy(strategy: AIStrategy): void
+  +getStrategy(): AIStrategy
+  +isHuman(): boolean
+  +chooseMove(state: GameState, ruleSet: RuleSet): Move
+}
+
+class Hand {
+  -cards: List<Card> = new ArrayList<>()
+  --
+  +add(card: Card): void
+  +remove(card: Card): Card
+  +contains(card: Card): boolean
+  +size(): int
+  +isEmpty(): boolean
+  +getCards(): List<Card>
+  +clear(): void
+  +totalPoints(): int
+  +toString(): String
+}
+
+class HumanPlayer {
+  -moveProvider: MoveProvider
+  --
+  +HumanPlayer(name: String)
+  +HumanPlayer(name: String, moveProvider: MoveProvider)
+  +setMoveProvider(moveProvider: MoveProvider): void
+  +getMoveProvider(): MoveProvider
+  +isHuman(): boolean
+  +chooseMove(state: GameState, ruleSet: RuleSet): Move
+}
+
+abstract class Player {
+  -name: String
+  -hand: Hand = new Hand()
+  --
+  #Player(name: String)
+  +getName(): String
+  +getHand(): Hand
+  +handSize(): int
+  +isHuman(): boolean
+  +chooseMove(state: GameState, ruleSet: RuleSet): Move
+  +toString(): String
+}
+
+ActionCard --|> ColorCard
+ActionCard ..> Card
+Card ..> Card
+CardFactory ..> NumberCard
+CardFactory ..> SkipCard
+CardFactory ..> ReverseCard
+CardFactory ..> DrawTwoCard
+CardFactory ..> WildCard
+CardFactory ..> WildDrawFourCard
+CardFactory ..> Deck
+ColorCard --|> Card
+Deck --|> Pile
+Deck ..> DiscardPile
+DiscardPile --|> Pile
+DiscardPile ..> Card
+DrawTwoCard --|> ActionCard
+DrawTwoCard ..> Card
+NumberCard --|> ColorCard
+NumberCard ..> Card
+ReverseCard --|> ActionCard
+ReverseCard ..> Card
+SkipCard --|> ActionCard
+SkipCard ..> Card
+WildCard --|> Card
+WildDrawFourCard --|> WildCard
+GameState *-- Player
+GameState *-- Card
+GameState o-- Player
+Move *-- Card
+Move ..> Move
+ScoreBoard o-- Player
+AIPlayer --|> Player
+AIPlayer ..> GameState
+AIPlayer ..> Move
+Hand o-- Card
+HumanPlayer --|> Player
+HumanPlayer ..> GameState
+HumanPlayer ..> Move
+Player *-- Hand
+Player ..> GameState
+Player ..> Move
+@enduml

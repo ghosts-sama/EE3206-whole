@@ -1,0 +1,44 @@
+
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+class GameConfig {
+  -ruleSet: RuleSet
+  -playerNames: List<String>
+  -aiStrategyNames: List<String>
+  --
+  +GameConfig(ruleSet: RuleSet, playerNames: List<String>, aiStrategyNames: List<String>)
+  +getRuleSet(): RuleSet
+  +getPlayerNames(): List<String>
+  +getAiStrategyNames(): List<String>
+}
+
+class RuleSet {
+  -initialHandSize: int = 7
+  -targetScore: int = 500
+  -allowStacking: boolean = true
+  -allowDrawFourOnDrawTwo: boolean = false
+  -forcePlay: boolean = false
+  --
+  +RuleSet()
+  +RuleSet(initialHandSize: int, targetScore: int, allowStacking: boolean, allowDrawFourOnDrawTwo: boolean, forcePlay: boolean)
+  +getInitialHandSize(): int
+  +setInitialHandSize(initialHandSize: int): void
+  -{static} validateInitialHandSize(value: int): int
+  +getTargetScore(): int
+  +setTargetScore(targetScore: int): void
+  -{static} validateTargetScore(value: int): int
+  +isAllowStacking(): boolean
+  +setAllowStacking(allowStacking: boolean): void
+  +isAllowDrawFourOnDrawTwo(): boolean
+  +setAllowDrawFourOnDrawTwo(allowDrawFourOnDrawTwo: boolean): void
+  +isForcePlay(): boolean
+  +setForcePlay(forcePlay: boolean): void
+  +validate(): void
+  +describe(): String
+  +toString(): String
+}
+
+GameConfig *-- RuleSet
+@enduml
